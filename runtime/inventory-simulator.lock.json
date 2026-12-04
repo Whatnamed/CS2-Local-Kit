@@ -173,26 +173,26 @@
     "status": "candidate",
     "targetCs2Build": {
       "patchVersion": "1.42.0.1",
-      "clientVersion": "2000950",
-      "buildId": "26879581"
+      "clientVersion": "2000951",
+      "buildId": "27045800"
     },
     "framework": {
       "metamod": {
-        "version": "2.0.0-git1491",
+        "version": "2.0.0-git1494",
         "installedFiles": {
-          "addons/metamod/bin/win64/metamod.2.cs2.dll": "73e5edda9b63894e5a288afd59c39e7de4dd4a4a3565ed2cf7b525c576ebdcdc",
-          "addons/metamod/bin/win64/server.dll": "bbfe971cb1f6e7cefaa5d588b0a0f7a21bc30ad8dc4c0b10f6b2e51d3081171e"
+          "addons/metamod/bin/win64/metamod.2.cs2.dll": "43ae9a54f396a16c33d2386c1aff919ccddc68de117d8b1c59bb9067a3cc11ce",
+          "addons/metamod/bin/win64/server.dll": "23e95673196dd5cc6cc4b25dad7f0b94f8dc53f7140165050400832bd71dad69"
         }
       },
       "counterstrikesharp": {
-        "version": "1.0.380-local.14201",
+        "version": "v1.0.381",
         "installedFiles": {
-          "addons/counterstrikesharp/api/CounterStrikeSharp.API.dll": "d6aac4e7f1ed9adb1b1e00f2de5a1895b4cb3f686977fe417cc182c028689bdf",
-          "addons/counterstrikesharp/bin/win64/counterstrikesharp.dll": "90b77cb359557d2ec36243face3de5a3e67a632895f39f9e5a82a37597447519",
-          "addons/counterstrikesharp/gamedata/gamedata.json": "dd33e0f78ccc22b0c3b6f1886160d00383b15b4dff93a4ddeb3d59b8160c8cc9"
+          "addons/counterstrikesharp/api/CounterStrikeSharp.API.dll": "a4e1982d2e130cfdd81c1a9562c016d65b2ce87c71611a7ee3bbd578d1af038e",
+          "addons/counterstrikesharp/bin/win64/counterstrikesharp.dll": "dba4ff1ac77816873dff4a17c9f1c4fd35cf08c9df4104cd3e7c73208bc12bb8",
+          "addons/counterstrikesharp/gamedata/gamedata.json": "40a0579171c643aa05ac835253efd7d472a0cb65b008c3bf47a48757be86f77b"
         }
       }
     },
-    "evidence": "docs/archive/2026-11-24-compat-14201/README.md"
+    "evidence": "docs/archive/2026-12-04-compat-14201/README.md"
   }
 }

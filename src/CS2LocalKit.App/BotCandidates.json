@@ -189,5 +189,14 @@
     "PreservesHuman": true,
     "RuntimeIntegration": true,
     "HumanOnly": true
+  },
+  {
+    "Difficulty": 1,
+    "Directory": "bot-daily-14201-eae795e",
+    "ManifestSha256": "3bfe8873decacedea0f54c6c56136cc73e5229d6a94df76798091708214eeab1",
+    "PreservesHuman": true,
+    "MatchSetup": true,
+    "RuntimeIntegration": true,
+    "DailyPlay": true
   }
 ]
