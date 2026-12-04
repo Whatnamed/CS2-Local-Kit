@@ -15,7 +15,7 @@ namespace CS2LocalKit.Core.Catalog;
 /// </summary>
 public static class CatalogSnapshot
 {
-    public const string PinnedCommit = "cd3054f67f3a314a6ebb91eae5c6d7c9f368fecb";
+    public const string PinnedCommit = "980903137a1de328238de4d2c992b7bb072d7133";
 
     /// <summary>Locale that defines catalog identity (which defIndex/paintIndex exist).</summary>
     public const string IdentityLocale = "en";

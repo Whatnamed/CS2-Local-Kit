@@ -17,6 +17,6 @@
 
 ## 饰品目录
 
-[ByMykel `cd3054f`](https://github.com/ByMykel/CSGO-API/commit/cd3054f67f3a314a6ebb91eae8e7f371d380af) 对应本机 Steam 内容 manifest `5924479096069937098`。英文、简中双语快照按数值 ID 合并。相同刀型和显示名的原 paint ID 与新版 `1478–1483` 并存，旧版由 `legacy_model` 标记，原预设继续按原 ID 读取。Singapore 2026 贴纸保留目录和图片来源，Human preset 当前无贴纸应用项。
+[ByMykel `cd3054f`](https://github.com/ByMykel/CSGO-API/commit/cd3054f67f3a314a6ebb91eae5c6d7c9f368fecb) 对应本机 Steam 内容 manifest `5924479096069937098`。英文、简中双语快照按数值 ID 合并。相同刀型和显示名的原 paint ID 与新版 `1478–1483` 并存，旧版由 `legacy_model` 标记，原预设继续按原 ID 读取。Singapore 2026 贴纸保留目录和图片来源，Human preset 当前无贴纸应用项。
 
 真实 Windows listen-server 启动、对局与饰品呈现待用户实机验收。
