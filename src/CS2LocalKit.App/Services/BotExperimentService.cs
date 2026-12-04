@@ -334,7 +334,10 @@ public sealed class BotExperimentService
         var humanOnly = m.TryGetProperty("humanOnly", out var mode) && mode.GetBoolean();
         if (m.GetProperty("schemaVersion").GetInt32() != 1 || m.GetProperty("lane").GetString() != "bot-experiment" || m.GetProperty("testFixture").GetBoolean() || humanOnly != candidate.HumanOnly)
             throw new InvalidDataException("候选身份不匹配");
-        if (!humanOnly && (m.GetProperty("botRef").GetString() != "e18c029a76b7515ea5cb15cb08c41f03de4c0a57" || m.GetProperty("metamod").GetProperty("build").GetInt32() != 1481 || m.GetProperty("cssVersion").GetString() != "1.0.376" || (!candidate.DailyPlay && m.GetProperty("profile").GetProperty("difficulty").GetString() != candidate.Difficulty.ToString())))
+        var validFullStack = !humanOnly && (m.GetProperty("botRef").GetString(), m.GetProperty("metamod").GetProperty("build").GetInt32(), m.GetProperty("cssVersion").GetString()) is
+            ("e18c029a76b7515ea5cb15cb08c41f03de4c0a57", 1481, "1.0.376") or
+            ("bbbad35fb7e86988aee11149ed749dc47ce3ebaa", 1494, "1.0.381");
+        if (!humanOnly && (!validFullStack || (!candidate.DailyPlay && m.GetProperty("profile").GetProperty("difficulty").GetString() != candidate.Difficulty.ToString())))
             throw new InvalidDataException("增强候选来源或难度不匹配");
         if (candidate.PreservesHuman && (m.GetProperty("humanPolicy").GetString() != "preserve" || m.GetProperty("coexistence").GetProperty("status").GetString() != "ready-for-manual-test")) throw new InvalidDataException("联合候选身份不匹配");
         if (candidate.MatchSetup && (!m.TryGetProperty("matchSetup",out var setup) || setup.GetProperty("schemaVersion").GetInt32()!=1 || setup.GetProperty("adapter").GetString()!="LocalKitMatchSetup")) throw new InvalidDataException("候选缺少固定开局配置适配层");
@@ -458,7 +461,7 @@ public sealed class BotExperimentService
             async Task<JsonElement> Invoke(string invokeAction, bool write)
             {
                 if (Cs2Running || !SteamState.Idle) throw new InvalidOperationException("CS2 运行或 Steam 更新状态变化，已停止操作");
-                var tools = RuntimeIntegrationGuard.IsReviewedSource(candidate.ManifestSha256, SteamState.PatchVersion)
+                var tools = RuntimeIntegrationGuard.IsReviewedSource(candidate.ManifestSha256, SteamState.PatchVersion, SteamState.ClientVersion)
                     ? _candidates.Last(c=>c.RuntimeIntegration) : candidate;
                 if(tools!=candidate) Validate(tools);
                 var args = new List<string> { "-NoLogo", "-NoProfile", "-NonInteractive", "-File", SafePath(CandidatePath(tools), "tools/Invoke-BotExperiment.ps1"), "-Action", invokeAction, "-BackupRoot", BackupRoot, "-PythonExe", "python" };

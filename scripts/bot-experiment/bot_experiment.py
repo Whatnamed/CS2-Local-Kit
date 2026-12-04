@@ -15,6 +15,7 @@ import subprocess
 import uuid
 
 BOT_REF = 'e18c029a76b7515ea5cb15cb08c41f03de4c0a57'
+BOT_REF_1410 = 'bbbad35fb7e86988aee11149ed749dc47ce3ebaa'
 MARKER = 'game/csgo/.cs2-local-kit-bot-experiment.json'
 INTEGRATION_MARKER = 'game/csgo/.cs2-local-kit-runtime-integration.json'
 REPO = Path(__file__).resolve().parents[2]
@@ -153,12 +154,14 @@ def reviewed_manifest(path, root):
     m = read_json(path)
     inf = under(root, 'game/csgo/steam.inf').read_text()
     review = None
-    for name in ['review-14193.json', 'review-14194.json', 'review-14195.json', 'review-14196.json', 'review-14201.json']:
+    for name in ['review-14193.json', 'review-14194.json', 'review-14195.json', 'review-14196.json', 'review-14201.json', 'review-14201-2000951.json']:
         review_path = Path(__file__).with_name(name)
         if not review_path.exists(): review_path = REPO / 'scripts/compatibility' / name
         if not review_path.exists(): continue
         candidate = read_json(review_path)
-        if re.search(rf'(?m)^PatchVersion={re.escape(candidate["targetBuild"]["PatchVersion"])}\s*$', inf):
+        tb = candidate['targetBuild']
+        if (re.search(rf'(?m)^PatchVersion={re.escape(tb["PatchVersion"])}\s*$', inf)
+                and re.search(rf'(?m)^ClientVersion={re.escape(tb["ClientVersion"])}\s*$', inf)):
             review = candidate
             break
     if review is None: return m
@@ -170,6 +173,11 @@ def reviewed_manifest(path, root):
     for p,v in review['retainedFiles'].items():
         require(m['baselineFiles'][p] == v['before'], 'Reviewed preimage mismatch: '+p)
         m['baselineFiles'][p] = v['after']
+    if 'replacedFiles' in review:
+        for p,v in review['replacedFiles'].items():
+            require(m['baselineFiles'][p] == v['before'], 'Reviewed replaced preimage mismatch: '+p)
+            m['baselineFiles'][p] = v['after']
+        m['reviewedReplacedFiles'] = review['replacedFiles']
     m['targetBuild'] = review['targetBuild']; m['gameBinaries'] = review['gameBinaries']
     m['coexistence']['reviewedBuild'] = review['targetBuild']
     m['reviewedRetainedFiles'] = review['retainedFiles']
@@ -182,6 +190,11 @@ def reviewed_image(m, entry, image):
     if entry['action'] == 'retained' and update:
         require(value == {'kind':'file','sha256':update['before']}, 'Reviewed retained image mismatch')
         return {'kind':'file','sha256':update['after']}
+    replaced = m.get('reviewedReplacedFiles', {}).get(entry['target'])
+    if entry['action'] == 'modified' and replaced:
+        expected = replaced['before'] if image == 'before' else replaced['installed']
+        require(value == {'kind':'file','sha256':expected}, 'Reviewed replaced image mismatch')
+        return {'kind':'file','sha256':replaced['after']}
     return value
 
 
@@ -303,7 +316,11 @@ def load_candidate(release, expected_sha, fake=False):
                 m['metamod']['build'] == 1491 and m['cssVersion'] == '1.0.380-local.14201',
                 'Invalid Human-only framework candidate')
     else:
-        require(m['botRef'] == BOT_REF and m['metamod']['build'] == 1481 and m['cssVersion'] == '1.0.376', 'Experiment source/framework drift')
+        valid_stack = (m.get('botRef'), m.get('metamod', {}).get('build'), m.get('cssVersion')) in {
+            (BOT_REF, 1481, '1.0.376'),
+            (BOT_REF_1410, 1494, '1.0.381'),
+        }
+        require(valid_stack, 'Experiment source/framework drift')
     require(bool(m.get('testFixture', False)) == bool(fake), 'Synthetic and production manifests cannot be interchanged')
     require(set(m['gameBinaries']) == GAME_BINARIES and GAME_BINARIES <= set(m['baselineFiles']), 'Five exact game binary identities are required')
     # A release is an exact file set, including scripts, licenses and corresponding sources.
@@ -315,7 +332,8 @@ def load_candidate(release, expected_sha, fake=False):
         require(key not in seen, f'Duplicate/case-colliding target: {key}')
         seen.add(key)
         require(payload_allowed(e['target'], e['surface']), f'Out-of-lane target: {key}')
-        require(e['surface'] in {'framework', 'human-framework'} if human_only else e['surface'] != 'human-framework',
+        allow_hf = human_only or m.get('botRef') == BOT_REF_1410
+        require(e['surface'] in {'framework', 'human-framework'} if human_only else (allow_hf or e['surface'] != 'human-framework'),
                 'Human-only framework payload crossed a candidate boundary')
         require(e['surface'] != 'compatibility' or 'runtimeIntegration' in m, 'Compatibility payload requires reviewed integration chain')
         require(sha(under(release, e['source'])) == e['sha256'], f'Payload hash mismatch: {key}')
@@ -478,6 +496,16 @@ def human_startup(root):
     return raw, raw[:end] + b'\t\t\tGame\tcsgo/addons/metamod' + anchor[0][1] + raw[end:]
 
 
+def daily_startup(root):
+    raw = under(root, 'game/csgo/gameinfo.gi').read_bytes()
+    require(not re.search(rb'(?im)^\s*Game\s+[^\r\n]*(?:addons/|overrides)', raw), 'Existing addon or override startup entry')
+    anchor = list(re.finditer(rb'(?m)^[ \t]*SearchPaths[ \t]*\r?\n[ \t]*\{[ \t]*(\r?\n)', raw))
+    require(len(anchor) == 1, 'Ambiguous SearchPaths insertion point')
+    end = anchor[0].end()
+    nl = anchor[0][1]
+    return raw, raw[:end] + b'\t\t\tGame\tcsgo/overrides/botprofile.vpk' + nl + b'\t\t\tGame\tcsgo/addons/metamod' + nl + raw[end:]
+
+
 def active_history(root, backup_root, protected_ids=()):
     if backup_root.exists():
         no_links(backup_root)
@@ -525,8 +553,12 @@ def make_plan(release, manifest_sha, root, backup_root, fake=False, isolate_huma
     if human_only:
         original_gi, new_gi = human_startup(root)
     elif integrated:
-        original_gi = new_gi = under(root,'game/csgo/gameinfo.gi').read_bytes()
-        require(original_gi.decode('utf-8-sig').count('csgo/overrides/botprofile.vpk') == 1, 'Integrated profile startup entry mismatch')
+        original_gi = under(root,'game/csgo/gameinfo.gi').read_bytes()
+        if m.get('botRef') == BOT_REF_1410 and not re.search(rb'(?im)^\s*Game\s+[^\r\n]*(?:addons/|overrides)', original_gi):
+            original_gi, new_gi = daily_startup(root)
+        else:
+            new_gi = original_gi
+            require(original_gi.decode('utf-8-sig').count('csgo/overrides/botprofile.vpk') == 1, 'Integrated profile startup entry mismatch')
     else:
         original_gi, new_gi = gameinfo_bytes(root)
     entries = []
@@ -636,6 +668,9 @@ def preflight_restore(root, backup, record, partial=False):
         if e['action']=='retained':
             require(live==reviewed_image(candidate,e,'before'), f'Retained protected file drift: {rel}')
             continue
+        if e['action']=='modified' and rel in candidate.get('reviewedReplacedFiles', {}):
+            require(live==reviewed_image(candidate,e,'after'), f'Replaced protected file drift: {rel}')
+            continue
         if e['before'] is not None:
             require(identity(under(backup,'preimages/'+rel))==e['before'], f'Backup missing/corrupt: {rel}')
         allowed=[e['after']]
@@ -670,7 +705,7 @@ def restore(backup, apply=False, fake=False, fault=None):
         candidate=reviewed_manifest(backup/'candidate-manifest.json',root)
         normalize_daily(root,candidate,record)
         for index,e in enumerate(reversed(record['entries'])):
-            if e['action']=='retained':continue
+            if e['action']=='retained' or (e['action']=='modified' and e['target'] in candidate.get('reviewedReplacedFiles', {})):continue
             ensure_closed()
             if 'runtimeIntegration' in candidate: integration_context(candidate,root)
             require(steam_idle(root) == steam_identity, 'Steam manifest changed during restoration; preserve the exact recovery record')

@@ -8,21 +8,30 @@ namespace CS2LocalKit.Core.Runtime;
 public static class RuntimeIntegrationGuard
 {
     public const string Marker = "game/csgo/.cs2-local-kit-runtime-integration.json";
-    public static bool IsReviewedSource(string digest, string patchVersion)
+    public static bool IsReviewedSource(string digest, string patchVersion, string? clientVersion = null)
     {
-        using var review = Review(patchVersion);
+        using var review = Review(patchVersion, clientVersion);
         return review is not null && review.RootElement.GetProperty("sourceManifests").EnumerateArray().Any(v=>v.GetString()==digest);
     }
-    private static JsonDocument? Review(string patchVersion)
+    private static JsonDocument? Review(string patchVersion, string? clientVersion = null)
     {
-        var resource = patchVersion switch { "1.41.9.3" => "Review14193", "1.41.9.4" => "Review14194", "1.41.9.5" => "Review14195", "1.41.9.6" => "Review14196", "1.42.0.1" => "Review14201", _ => null };
+        var resource = (patchVersion, clientVersion) switch
+        {
+            ("1.41.9.3", _) => "Review14193",
+            ("1.41.9.4", _) => "Review14194",
+            ("1.41.9.5", _) => "Review14195",
+            ("1.41.9.6", _) => "Review14196",
+            ("1.42.0.1", "2000951") => "Review14201_2000951",
+            ("1.42.0.1", _) => "Review14201",
+            _ => null
+        };
         return resource is null ? null : JsonDocument.Parse(typeof(RuntimeIntegrationGuard).Assembly.GetManifestResourceStream("CS2LocalKit."+resource+".json")!);
     }
     public static JsonDocument ReadManifest(string root, string path)
     {
         var raw = File.ReadAllText(path);
         var steam = SteamInstallState.Inspect(root);
-        using var review = Review(steam.PatchVersion);
+        using var review = Review(steam.PatchVersion, steam.ClientVersion);
         return review is null ? JsonDocument.Parse(raw) : ReviewedBuild(raw, Hash(path), steam, review.RootElement, p=>Hash(Safe(root,p)));
     }
     internal static JsonDocument ReviewedBuild(string raw, string digest, SteamInstallState steam, JsonElement review, Func<string,string> hash)
@@ -40,6 +49,15 @@ public static class RuntimeIntegrationGuard
             if(m["baselineFiles"]![p.Name]!.GetValue<string>()!=p.Value.GetProperty("before").GetString())throw new InvalidDataException("已核查旧基线不匹配");
             m["baselineFiles"]![p.Name]=p.Value.GetProperty("after").GetString();
         }
+        if (review.TryGetProperty("replacedFiles", out var replaced))
+        {
+            foreach (var p in replaced.EnumerateObject())
+            {
+                if(m["baselineFiles"]![p.Name]!.GetValue<string>()!=p.Value.GetProperty("before").GetString())throw new InvalidDataException("已核查替换基线不匹配");
+                m["baselineFiles"]![p.Name]=p.Value.GetProperty("after").GetString();
+            }
+            m["reviewedReplacedFiles"]=JsonNode.Parse(replaced.GetRawText());
+        }
         m["targetBuild"]=JsonNode.Parse(target.GetRawText());
         m["gameBinaries"]=JsonNode.Parse(review.GetProperty("gameBinaries").GetRawText());
         m["coexistence"]!["reviewedBuild"]=JsonNode.Parse(target.GetRawText());
@@ -49,12 +67,21 @@ public static class RuntimeIntegrationGuard
     public static string ReviewedPostimage(JsonElement manifest, JsonElement entry)
     {
         var expected=entry.GetProperty("after").GetProperty("sha256").GetString()!;
-        if(entry.GetProperty("action").GetString()=="retained" && manifest.TryGetProperty("reviewedRetainedFiles",out var files) &&
-            files.TryGetProperty(entry.GetProperty("target").GetString()!,out var update))
+        var action=entry.GetProperty("action").GetString();
+        var target=entry.GetProperty("target").GetString()!;
+        if(action=="retained" && manifest.TryGetProperty("reviewedRetainedFiles",out var files) &&
+            files.TryGetProperty(target,out var update))
         {
             if(expected!=update.GetProperty("before").GetString() || entry.GetProperty("before").GetProperty("sha256").GetString()!=expected)
                 throw new InvalidDataException("已核查保留文件记录不匹配");
             return update.GetProperty("after").GetString()!;
+        }
+        if(action=="modified" && manifest.TryGetProperty("reviewedReplacedFiles",out var replaced) &&
+            replaced.TryGetProperty(target,out var rep))
+        {
+            if(expected!=rep.GetProperty("installed").GetString() || entry.GetProperty("before").GetProperty("sha256").GetString()!=rep.GetProperty("before").GetString())
+                throw new InvalidDataException("已核查替换文件记录不匹配");
+            return rep.GetProperty("after").GetString()!;
         }
         return expected;
     }

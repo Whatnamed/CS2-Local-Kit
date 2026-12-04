@@ -26,7 +26,8 @@ def fixture(candidate,digest):
             if value['kind']=='directory':(root/folder/path).mkdir(parents=True,exist_ok=True)
     write(root/'.bot-experiment-fake-root','synthetic-test-only')
     write(root/'game/csgo/addons/metamod/metaplugins.ini','; synthetic empty\n')
-    search_path = '' if original.get('humanOnly') else ' Game csgo/overrides/botprofile.vpk\n Game csgo/addons/metamod\n'
+    clean_gi = original.get('humanOnly') or original.get('botRef') == tx.BOT_REF_1410
+    search_path = '' if clean_gi else ' Game csgo/overrides/botprofile.vpk\n Game csgo/addons/metamod\n'
     write(root/'game/csgo/gameinfo.gi',f'SearchPaths\n{{\n{search_path} Game csgo\n}}\n')
     build=original['targetBuild']
     write(root/'game/csgo/steam.inf',f"PatchVersion={build['PatchVersion']}\nClientVersion={build['ClientVersion']}\n")
@@ -69,6 +70,11 @@ def run(candidate,digest,faults=False):
         assert (root/'game/csgo/gameinfo.gi').read_text().count('csgo/addons/metamod') == 1
         assert all(tx.sha(root/p) == digest for p, digest in m['coexistence']['humanFiles'].items())
         checks.append('Human files preserved and other plugin loaders isolated')
+    elif m.get('botRef') == tx.BOT_REF_1410:
+        gi_text = (root/'game/csgo/gameinfo.gi').read_text()
+        assert gi_text.count('csgo/addons/metamod') == 1 and gi_text.count('csgo/overrides/botprofile.vpk') == 1
+        assert all(tx.sha(root/p) == digest for p, digest in m['coexistence']['humanFiles'].items())
+        checks.append('Daily startup entries inserted and Human files preserved')
     tree=tx.inventory(home);public('Restore',id=id);tx.require(tx.inventory(home)==tree,'Restore preview wrote files');checks.append('restore preview zero writes')
     public('Diagnostics',id=id);checks.append('exact diagnostics')
     # LastPlayed must be harmless between operations, while in-flight raw-byte changes remain blocked.
