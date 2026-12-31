@@ -15,6 +15,7 @@ public class BuildCompatibility14193Tests
     [InlineData("Review14196")]
     [InlineData("Review14201")]
     [InlineData("Review14201_2000951")]
+    [InlineData("Review14202")]
     public void ReviewedViewKeepsFrozenSourceAndChecksExactBinaryIdentity(string reviewName)
     {
         using var review=Review(reviewName);var r=review.RootElement;

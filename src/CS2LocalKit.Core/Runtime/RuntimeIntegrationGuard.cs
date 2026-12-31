@@ -23,6 +23,7 @@ public static class RuntimeIntegrationGuard
             ("1.41.9.6", _) => "Review14196",
             ("1.42.0.1", "2000951") => "Review14201_2000951",
             ("1.42.0.1", _) => "Review14201",
+            ("1.42.0.2", "2000955") => "Review14202",
             _ => null
         };
         return resource is null ? null : JsonDocument.Parse(typeof(RuntimeIntegrationGuard).Assembly.GetManifestResourceStream("CS2LocalKit."+resource+".json")!);

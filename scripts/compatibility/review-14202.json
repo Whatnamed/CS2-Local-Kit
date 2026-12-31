@@ -1,0 +1,53 @@
+{
+  "targetBuild": {
+    "PatchVersion": "1.42.0.2",
+    "ClientVersion": "2000955",
+    "buildId": "27459479"
+  },
+  "sourceManifests": [
+    "3bfe8873decacedea0f54c6c56136cc73e5229d6a94df76798091708214eeab1"
+  ],
+  "previousBuild": {
+    "PatchVersion": "1.42.0.1",
+    "ClientVersion": "2000951",
+    "buildId": "27045800"
+  },
+  "retainedFiles": {
+    "game/bin/win64/engine2.dll": {
+      "before": "c525a3f56b3eb6be6de5efaeb4fed753c11689cc60cf7eb3bfa6e38730611c74",
+      "after": "59de55b55ab138f7a24e0338fda0747626ac74ed43dd9c06ebc5893ae782bac2"
+    },
+    "game/bin/win64/schemasystem.dll": {
+      "before": "d7869c7e7a4214f14b199e5c4f154c8ac15e8aaea57942a5e5eda1a859409e21",
+      "after": "0dbae4d8936b3fb221e1738ba4b5d925205ba6de076241730ef856a26ae8cc8c"
+    },
+    "game/csgo/bin/win64/client.dll": {
+      "before": "afe9cf1ffd9770831bedb0e6fc51e3f217b77358b8b537539ba1a1cd38502493",
+      "after": "edbc26e5cc465fd161cd5cd6f83c2ad2e6b549adc82b198431d2df671108c1df"
+    },
+    "game/csgo/bin/win64/server.dll": {
+      "before": "45fdde774c52dd04a1a65d669bd47d909fb993996c31577a60eeee07f8601c28",
+      "after": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026"
+    },
+    "game/csgo/steam.inf": {
+      "before": "05b3b825de7640bb430c01dda112d8b7449640d3f7104f812d838a5f626a417e",
+      "after": "8abb6b2805eca8191215a3bcaf7726578a41b68080d64d3f9d2a884ffceb2c4b"
+    }
+  },
+  "replacedFiles": {
+    "game/csgo/gameinfo.gi": {
+      "before": "02e72922d01d0af34eed62a32c98c4e1ab9a7af5fe1a59f4d2d562fbbe449485",
+      "installed": "1328d9da3744b44e70a27db863b612c52d200f8d85c7d3bd705fa346b5eaeac6",
+      "after": "bf30cd2cbf630764e65fabc2183742b7629128c39302842e03453cf9c8b0fb29"
+    }
+  },
+  "gameBinaries": {
+    "game/bin/win64/cs2.exe": "3020e5ee5d625bebb971e7a853acf9bc3c70f77ade540ffc2a04ee2669280ba2",
+    "game/bin/win64/engine2.dll": "59de55b55ab138f7a24e0338fda0747626ac74ed43dd9c06ebc5893ae782bac2",
+    "game/bin/win64/schemasystem.dll": "0dbae4d8936b3fb221e1738ba4b5d925205ba6de076241730ef856a26ae8cc8c",
+    "game/csgo/bin/win64/client.dll": "edbc26e5cc465fd161cd5cd6f83c2ad2e6b549adc82b198431d2df671108c1df",
+    "game/csgo/bin/win64/server.dll": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026"
+  },
+  "evidence": "docs/archive/2026-12-31-compat-14202/README.md",
+  "realGameAccepted": false
+}

@@ -18,6 +18,7 @@
     <EmbeddedResource Include="..\..\scripts\compatibility\review-14196.json" LogicalName="CS2LocalKit.Review14196.json" />
     <EmbeddedResource Include="..\..\scripts\compatibility\review-14201.json" LogicalName="CS2LocalKit.Review14201.json" />
     <EmbeddedResource Include="..\..\scripts\compatibility\review-14201-2000951.json" LogicalName="CS2LocalKit.Review14201_2000951.json" />
+    <EmbeddedResource Include="..\..\scripts\compatibility\review-14202.json" LogicalName="CS2LocalKit.Review14202.json" />
   </ItemGroup>
 
 </Project>
