@@ -33,8 +33,8 @@ def build(source, output, root):
     (output / 'integration-review.json').write_bytes(tx.json_bytes(evidence))
     (output / 'README.md').write_text(
         '# CS2 1.42.0.2 (2000955 / 27459479) Daily Local Play Candidate\n\n'
-        'Retains every payload and source archive from the previous sealed 1.42.0.1 daily candidate. '\n
-        'Exact Steam binary/gameinfo transition reviewed; no new runtime components. '\n
+        'Retains every payload and source archive from the previous sealed 1.42.0.1 daily candidate. '
+        'Exact Steam binary/gameinfo transition reviewed; no new runtime components. '
         'Local/offline play only. Pending manual real-game acceptance.\n', encoding='utf-8')
     m['coexistence']['evidenceSha256'] = tx.sha(output / 'integration-review.json')
     m['sourceManifestSha256'] = SOURCE
