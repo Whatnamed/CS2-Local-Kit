@@ -76,11 +76,11 @@ public sealed class BotIntegrationTests : IDisposable
     [Fact] public void ShippedCandidateCatalogHasAllThreeExactVariants()
     {
         var service=new BotExperimentService(_home,Root,()=>false,_runner);
-        Assert.Equal(26,service.Candidates.Count(c => !c.HumanOnly));
+        Assert.Equal(27,service.Candidates.Count(c => !c.HumanOnly));
         var fallback = Assert.Single(service.Candidates, c => c.HumanOnly);
         Assert.True(fallback.PreservesHuman && fallback.RuntimeIntegration);
         Assert.False(fallback.MatchSetup || fallback.DailyPlay);
-        Assert.Equal(5,service.Candidates.Count(c=>c.DailyPlay));
+        Assert.Equal(6,service.Candidates.Count(c=>c.DailyPlay));
         Assert.Equal(3,service.Candidates.Select(c=>c.Difficulty).Distinct().Count());
         Assert.All(service.Candidates,c=>Assert.Matches("^[0-9a-f]{64}$",c.ManifestSha256));
         Assert.Equal(3,service.Candidates.Count(c=>!c.PreservesHuman));
