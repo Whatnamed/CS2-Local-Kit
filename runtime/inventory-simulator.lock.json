@@ -172,9 +172,9 @@
   "compatibilityCandidate": {
     "status": "candidate",
     "targetCs2Build": {
-      "patchVersion": "1.42.0.1",
-      "clientVersion": "2000951",
-      "buildId": "27045800"
+      "patchVersion": "1.42.0.2",
+      "clientVersion": "2000955",
+      "buildId": "27459479"
     },
     "framework": {
       "metamod": {
@@ -193,6 +193,6 @@
         }
       }
     },
-    "evidence": "docs/archive/2026-12-04-compat-14201/README.md"
+    "evidence": "docs/archive/2026-12-31-compat-14202/README.md"
   }
 }

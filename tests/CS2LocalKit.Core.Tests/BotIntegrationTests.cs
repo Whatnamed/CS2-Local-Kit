@@ -92,7 +92,7 @@ public sealed class BotIntegrationTests : IDisposable
             Assert.True(service.Candidate(level).MatchSetup);
             Assert.True(service.Candidate(level).RuntimeIntegration);
             Assert.True(service.Candidate(level).DailyPlay);
-            Assert.Equal("bot-daily-14201-eae795e",service.Candidate(level).Directory);
+            Assert.Equal("bot-daily-14202-20261231",service.Candidate(level).Directory);
         }
     }
     [Fact] public async Task MatchSetupCatalogFlagRequiresItsManifestContract()

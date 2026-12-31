@@ -198,5 +198,14 @@
     "MatchSetup": true,
     "RuntimeIntegration": true,
     "DailyPlay": true
+  },
+  {
+    "Difficulty": 1,
+    "Directory": "bot-daily-14202-20261231",
+    "ManifestSha256": "95ce07299ba8ffa54dab7bac6ac36cc1fdf5bf8caa5d6f7aced1bcb9400471d1",
+    "PreservesHuman": true,
+    "MatchSetup": true,
+    "RuntimeIntegration": true,
+    "DailyPlay": true
   }
 ]
